@@ -131,3 +131,27 @@ $RECYCLE.BIN/
 *.temp
 *.tmp
 
+############################################################
+# Vitis BSP / platform (regenerated from the .xsa)
+############################################################
+TriggerManager.sdk/platform/microblaze_0/
+TriggerManager.sdk/platform/hw/sdt/
+
+############################################################
+# Editor/tooling files
+############################################################
+compile_commands.json
+.clangd
+hwspec.checksum
+
+############################################################
+# Generated IP examples
+############################################################
+ip_repo/register_bank_1_0/example_designs/
+
+############################################################
+# OTHER FILES
+############################################################
+main_enable.xsa
+TEST.v
+
