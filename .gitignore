@@ -1,0 +1,133 @@
+############################################################
+# XILINX VIVADO
+############################################################
+
+# Vivado generated directories
+.Xil/
+.cache/
+.gen/
+.hw/
+.ip_user_files/
+.sim/
+.runs/
+.srcs/
+
+# Generated Vivado files
+*.jou
+*.log
+*.str
+*.wdb
+*.wcfg
+*.pb
+*.rpt
+*.dcp
+*.bit
+*.bin
+*.ltx
+*.mmi
+*.mcs
+*.prm
+*.elf
+*.map
+*.mmi
+*.backup
+
+# Vivado temporary files
+vivado_pid*.str
+vivado_pid*.log
+*.tmp
+
+# Project generated data
+*.cache
+*.hwdef
+*.runs
+*.gen
+*.sim
+*.ip_user_files
+
+############################################################
+# XILINX VITIS / SDK
+############################################################
+
+# Vitis workspace metadata
+.metadata/
+.Xil/
+.eclipse/
+.settings/
+
+# Generated build directories
+Debug/
+Release/
+build/
+_build/
+
+# Generated Vitis files
+*.elf
+*.o
+*.a
+*.so
+*.d
+*.su
+*.map
+*.lst
+*.srec
+*.hex
+
+# Xilinx generated files
+*.xsa.tmp
+*.xml.tmp
+
+# SDK temporary files
+*.launch
+*.log
+*.jou
+
+############################################################
+# MICROBlAZE
+############################################################
+
+# Generated memory initialization and binaries
+*.elf
+*.mmi
+*.bit
+
+############################################################
+# OPERATING SYSTEM
+############################################################
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+.nfs*
+
+############################################################
+# EDITORS
+############################################################
+
+# Visual Studio Code
+.vscode/
+
+# Vim
+*.swp
+*.swo
+*~
+
+############################################################
+# TEMPORARY FILES
+############################################################
+
+*.bak
+*.old
+*.orig
+*.temp
+*.tmp
+
