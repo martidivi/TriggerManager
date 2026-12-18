@@ -93,14 +93,16 @@
 4. Program the device from Explore > Vitis > Program device. Select .mmi file.
 
 Now, two options:
-- Program volatile memory
-    5.a After having selected .mmi file, > Program 
-    6.a Still in Vitis menu > Serial Monitor > USB1 port > baud rate 115200
-    7.a Run application
-    8.a Commands can also be sent via Terminal running appo/trigger_control_reg_bank.py
-    9.a If the board is disconnetted, it must be programmed again
+- Program volatile memory.  If the board is disconncted, it must be programmed again
+
+    5. After having selected .mmi file, > Program 
+    6. Still in Vitis menu > Serial Monitor > USB1 port > baud rate 115200
+    7. Run application
+    8. Commands can also be sent via Terminal running appo/trigger_control_reg_bank.py
+
 - Program non volatile memory
-    5.b After having selected .mmi file, select .elf file > Generate. This generates a download.bit file to be used to program Flash
-    6.b Still in Vitis menu > Program Flash > select flash type mx25L3273f... . Then upload download.bit file
-    7.b Now you can continue with point 6.a or 8.a. Remember the board needs reload (e.g. send a reset).
-    8.b From now on, this can work forever. Since the FPGA is programmed, it can also work **without Vivado or Vitis**.
+
+    5. After having selected .mmi file, select .elf file > Generate. This generates a download.bit file to be used to program Flash
+    6. Still in Vitis menu > Program Flash > select flash type mx25L3273f... . Then upload download.bit file
+    7. Now you can continue with point 6 or 8 of previous section. Remember the board needs reload (e.g. send a reset).
+    8. From now on, this can work forever. Since the FPGA is programmed, it can also work **without Vivado or Vitis**.
