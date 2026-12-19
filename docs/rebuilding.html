@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Rebuilding Hardware and Firmware &#8212; Trigger Manager Board  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Requirements" href="requirements.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="rebuilding-hardware-and-firmware">
+<h1>Rebuilding Hardware and Firmware<a class="headerlink" href="#rebuilding-hardware-and-firmware" title="Link to this heading">¶</a></h1>
+<section id="vivado-workflow-hardware-export">
+<h2>Vivado Workflow (Hardware &amp; Export)<a class="headerlink" href="#vivado-workflow-hardware-export" title="Link to this heading">¶</a></h2>
+<p>This section describes how to modify the FPGA logic and Block Design in Vivado,
+generate the bitstream, and export the hardware platform (<code class="docutils literal notranslate"><span class="pre">main.xsa</span></code>) consumed
+by Vitis.</p>
+<section id="prerequisites">
+<h3>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Project file: <code class="docutils literal notranslate"><span class="pre">TriggerManager.xpr</span></code>.</p></li>
+<li><p>Custom IP repository: <code class="docutils literal notranslate"><span class="pre">ip_repo/register_bank_1_0/</span></code> (source for
+<code class="docutils literal notranslate"><span class="pre">register_bank.v</span></code> and AXI4-Lite slave logic).</p></li>
+<li><p>Constraints: <code class="docutils literal notranslate"><span class="pre">TriggerManager.srcs/constrs_1/imports/TriggerManager/Cmod-S7-25-Master.xdc</span></code>
+and <code class="docutils literal notranslate"><span class="pre">TriggerManager.srcs/constrs_1/new/clk.xdc</span></code>.</p></li>
+</ul>
+</section>
+<section id="edit-generate">
+<h3>Edit &amp; Generate<a class="headerlink" href="#edit-generate" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p>Open <code class="docutils literal notranslate"><span class="pre">TriggerManager.xpr</span></code> in Vivado.</p></li>
+<li><p>Apply any RTL changes (<code class="docutils literal notranslate"><span class="pre">main.v</span></code>, <code class="docutils literal notranslate"><span class="pre">counter.v</span></code>, <code class="docutils literal notranslate"><span class="pre">prescaler.v</span></code>,
+<code class="docutils literal notranslate"><span class="pre">shaper.v</span></code>, <code class="docutils literal notranslate"><span class="pre">time_counter.v</span></code>), constraint updates, or Block Design
+edits in <code class="docutils literal notranslate"><span class="pre">tmbmicro.bd</span></code>. If you modified the custom IP in <code class="docutils literal notranslate"><span class="pre">ip_repo/</span></code>,
+refresh/upgrade the IP catalog in the project before regenerating outputs.</p></li>
+<li><p>Regenerate the <code class="docutils literal notranslate"><span class="pre">tmbmicro</span></code> HDL wrapper (right-click tmbmicro in the
+Sources panel and choose <strong>Create HDL Wrapper</strong>).</p></li>
+<li><p>Run synthesis and implementation, then <strong>Generate Bitstream</strong>. You can also directly generate the bitstream-synthesis and implementation will run automatically.</p></li>
+</ol>
+</section>
+<section id="export-for-vitis">
+<h3>Export for Vitis<a class="headerlink" href="#export-for-vitis" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p>Export the hardware platform (<em>Files &gt; Export &gt; Export Hardware</em>) to <code class="docutils literal notranslate"><span class="pre">main.xsa</span></code> at the repository root, making
+sure to <strong>include the bitstream</strong> (and verify that the associated <code class="docutils literal notranslate"><span class="pre">.mmi</span></code>
+and <code class="docutils literal notranslate"><span class="pre">register_bank_v1_0</span></code> driver metadata are up to date).</p></li>
+<li><p>Keep <code class="docutils literal notranslate"><span class="pre">main.xsa</span></code> in sync with Vitis: after exporting, rebuild the
+<code class="docutils literal notranslate"><span class="pre">platform</span></code> component in <code class="docutils literal notranslate"><span class="pre">TriggerManager.sdk/</span></code> so the BSP and device
+tree artifacts match the new hardware.</p></li>
+</ol>
+</section>
+</section>
+<section id="vitis-workflow-firmware-programming">
+<h2>Vitis Workflow (Firmware &amp; Programming)<a class="headerlink" href="#vitis-workflow-firmware-programming" title="Link to this heading">¶</a></h2>
+<p>This section describes how to build the MicroBlaze firmware in the Vitis unified
+workspace using the hardware exported from Vivado (<code class="docutils literal notranslate"><span class="pre">main.xsa</span></code>), and how to
+program either volatile memory or the non-volatile Flash on the Cmod S7 board.</p>
+<section id="id1">
+<h3>Prerequisites<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Hardware platform exported from Vivado: <code class="docutils literal notranslate"><span class="pre">main.xsa</span></code> (generated <strong>with</strong> the
+bitstream included).</p></li>
+<li><p>Serial terminal configured at <strong>115200 baud</strong> on the board USB port.</p></li>
+<li><p>Optional control script: <code class="docutils literal notranslate"><span class="pre">appo/trigger_control_reg_bank.py</span></code>.</p></li>
+</ul>
+</section>
+<section id="build-the-workspace">
+<h3>Build the Workspace<a class="headerlink" href="#build-the-workspace" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p>Open <code class="docutils literal notranslate"><span class="pre">TriggerManager.sdk/</span></code> as a Vitis workspace.</p></li>
+<li><p>Point the <code class="docutils literal notranslate"><span class="pre">platform</span></code> component to the updated <code class="docutils literal notranslate"><span class="pre">main.xsa</span></code> (via
+<em>platform &gt; Settings &gt; .json file</em>) and rebuild
+<code class="docutils literal notranslate"><span class="pre">platform</span></code>.</p></li>
+<li><p>Build the <code class="docutils literal notranslate"><span class="pre">trigger_manager</span></code> application component to produce
+<code class="docutils literal notranslate"><span class="pre">trigger_manager.elf</span></code>.</p></li>
+</ol>
+</section>
+<section id="programming-the-board">
+<h3>Programming the Board<a class="headerlink" href="#programming-the-board" title="Link to this heading">¶</a></h3>
+<p>Start from <em>Explore &gt; Vitis &gt; Program device</em> and select the corresponding
+<code class="docutils literal notranslate"><span class="pre">.mmi</span></code> file. From there, choose one of the two workflows below.</p>
+<section id="option-a-volatile-memory">
+<h4>Option A: Volatile Memory<a class="headerlink" href="#option-a-volatile-memory" title="Link to this heading">¶</a></h4>
+<p>Best for development and debugging. The design is lost if power is removed.</p>
+<ol class="arabic simple">
+<li><p>After selecting the <code class="docutils literal notranslate"><span class="pre">.mmi</span></code> file (<code class="docutils literal notranslate"><span class="pre">main.mmi</span></code>), click <strong>Program</strong>.</p></li>
+<li><p>Open the <strong>Serial Monitor</strong> in Vitis on the USB port at <strong>115200 baudrate</strong>.</p></li>
+<li><p>Run the <code class="docutils literal notranslate"><span class="pre">trigger_manager</span></code> application.</p></li>
+<li><p>Optionally send commands from a terminal using
+<code class="docutils literal notranslate"><span class="pre">appo/trigger_control_reg_bank.py</span></code>. Type <code class="docutils literal notranslate"><span class="pre">info</span></code> to take a look at the available commands.</p></li>
+</ol>
+</section>
+<section id="option-b-non-volatile-memory-flash">
+<h4>Option B: Non-Volatile Memory (Flash)<a class="headerlink" href="#option-b-non-volatile-memory-flash" title="Link to this heading">¶</a></h4>
+<p>Best for standalone operation after power cycles (no Vivado or Vitis required).</p>
+<ol class="arabic simple">
+<li><p>After selecting the <code class="docutils literal notranslate"><span class="pre">.mmi</span></code> file, choose <code class="docutils literal notranslate"><span class="pre">trigger_manager.elf</span></code> and click
+<strong>Generate</strong> to create <code class="docutils literal notranslate"><span class="pre">download.bit</span></code>.</p></li>
+<li><p>Open <strong>Program Flash</strong>, select the Flash part matching the board
+(<code class="docutils literal notranslate"><span class="pre">MX25L3273F</span></code> type), and upload <code class="docutils literal notranslate"><span class="pre">download.bit</span></code>.</p></li>
+<li><p>Reset the board so it reloads from Flash.</p></li>
+<li><p>Proceed to <strong>Serial Monitor</strong> (115200 baud) or
+<code class="docutils literal notranslate"><span class="pre">appo/trigger_control_reg_bank.py</span></code> as in Option A. Now the board is programmed forever and commands can be sent via terminal (using Python script) from whatever PC the board is connected to (remember to change the serial port in the script, if needed).</p></li>
+</ol>
+</section>
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">Trigger Manager Board</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="requirements.html">Requirements</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Rebuilding Hardware and Firmware</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#vivado-workflow-hardware-export">Vivado Workflow (Hardware &amp; Export)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#edit-generate">Edit &amp; Generate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#export-for-vitis">Export for Vitis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#vitis-workflow-firmware-programming">Vitis Workflow (Firmware &amp; Programming)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id1">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#build-the-workspace">Build the Workspace</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#programming-the-board">Programming the Board</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="requirements.html" title="previous chapter">Requirements</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, martidivi.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/rebuilding.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
